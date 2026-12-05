@@ -1,0 +1,10 @@
+
+main:
+  - title: "Home"
+    url: /
+  - title: "About"
+    url: /about/
+  - title: "Articles"
+    url: /year-archive/
+  - title: "GitHub"
+    url: https://github.com/swapon15
