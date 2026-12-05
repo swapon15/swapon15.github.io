@@ -1,0 +1,39 @@
+
+remote_theme: "mmistakes/minimal-mistakes"
+
+minimal_mistakes_skin: "air"
+
+title: "AI Engineering Journal"
+subtitle: "From Software Engineering to AI Engineering"
+name: "Swapon"
+description: "Exploring AI agents, LLMs, software engineering, and building intelligent systems."
+
+url: "https://swapon15.github.io"
+baseurl: ""
+
+repository: "swapon15/swapon15.github.io"
+
+markdown: kramdown
+search: true
+
+plugins:
+  - jekyll-include-cache
+
+author:
+  name: "Swapon"
+  bio: "Software Engineer exploring AI, LLMs, and agentic systems."
+  links:
+    - label: "GitHub"
+      icon: "fab fa-github"
+      url: "https://github.com/swapon15"
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: single
+      author_profile: true
+      read_time: true
+      comments: false
+      share: true
