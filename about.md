@@ -1,11 +1,9 @@
 ---
-title: "About"
+title: "About Me in Short"
 permalink: /about/
 layout: single
 author_profile: true
 ---
-
-# About Me in Short
 
 - I'm a software engineer with over 15 years of experience building software systems using C++, Python, Java and Linux.
 
