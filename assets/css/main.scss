@@ -1,0 +1,31 @@
+
+---
+---
+
+@charset "utf-8";
+
+/* Load the existing Minimal Mistakes theme */
+@import "minimal-mistakes/skins/air";
+@import "minimal-mistakes";
+
+/* Article and author sidebar alignment */
+@media (min-width: 64em) {
+  #main {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    column-gap: 32px;
+    align-items: start;
+  }
+
+  #main .sidebar {
+    float: none;
+    width: auto;
+    margin-left: 0;
+  }
+
+  #main .page {
+    float: none;
+    width: auto;
+    margin-left: 0;
+  }
+}
