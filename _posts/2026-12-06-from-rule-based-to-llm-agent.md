@@ -12,8 +12,6 @@ tags:
 excerpt: "From hardcoded tool selection to LLM-powered tool calling, exploring the engineering principles behind building AI agents."
 ---
 
-# From Rule-Based Logic to LLM-Powered Agents
-
 ## The Starting Point: A Rule-Based Agent
 
 My first implementation was a simple rule-based agent.
