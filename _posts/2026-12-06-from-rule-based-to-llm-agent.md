@@ -25,6 +25,7 @@ Think of this as the "Hello World" of AI agents. Simple, but a valuable starting
 - Tool execution
 
 But what was the limitation?
+
 **Tool selection depended entirely on predefined application logic.**
 
 The application could only select tools based on rules that I explicitly programmed. Supporting new ways of expressing user intent or introducing additional tools meant modifying that logic.I wanted to move beyond this limitation.
@@ -100,4 +101,5 @@ I want to explore:
 - Better argument validation and error handling.
 - Tool execution results and follow-up reasoning.
 - More robust agent architecture and design patterns.
+
 I'm documenting this journey from fundamentals to more advanced, industry-oriented agent engineering.
