@@ -8,24 +8,18 @@
 @import "minimal-mistakes/skins/air";
 @import "minimal-mistakes";
 
-/* Article and author sidebar alignment */
+
+/* Article layout adjustments */
 @media (min-width: 64em) {
-  #main {
-    display: grid;
-    grid-template-columns: 220px minmax(0, 1fr);
-    column-gap: 32px;
-    align-items: start;
-  }
+  .layout--single {
+    .sidebar {
+      width: 200px;
+      margin-left: 0;
+    }
 
-  #main .sidebar {
-    float: none;
-    width: auto;
-    margin-left: 0;
-  }
-
-  #main .page {
-    float: none;
-    width: auto;
-    margin-left: 0;
+    .page {
+      width: calc(100% - 240px);
+      margin-left: 240px;
+    }
   }
 }
