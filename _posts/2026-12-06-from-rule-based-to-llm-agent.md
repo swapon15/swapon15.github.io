@@ -66,7 +66,7 @@ The important change is that tool selection is no longer hardcoded into the appl
 
 ## System Architecture
 
-![Architecture of my LLM-powered agent](assets/images/llm-agent-architecture.png)
+![Architecture of my LLM-powered agent](/assets/images/llm-agent-architecture.png)
 
 The architecture separates decision-making from execution.
 
