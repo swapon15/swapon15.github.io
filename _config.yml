@@ -20,7 +20,7 @@ plugins:
   - jekyll-include-cache
 
 author:
-  name: "Swapon"
+  name: "Atm Golam Bari"
   bio: "Software Engineer exploring AI, LLMs, and agentic systems."
   links:
     - label: "GitHub"
