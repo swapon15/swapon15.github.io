@@ -1,5 +1,5 @@
 ---
-title: "Loop, intent classification, budget check and error handling of CI troubleshooting"
+title: "Loop, intent classification, budget check and error handling of CI troubleshooting agent"
 date: 2026-12-17
 categories:
   - AI Engineering
@@ -11,28 +11,31 @@ tags:
 ---
 
 ## Problem Definition: 
-Imagine the task at hand is to analyze a build failure in a continuous integration (CI) sytem. The analysis will provide the root cause, fix and next step to solve that failure. 
+Imagine the task at hand is to analyze a build failure in a continuous integration (CI) sytem. The analysis will provide the root cause, fix and next step. 
 
 ## Intent Classification
-Your agent should not write a python program if it is intended to recieve and process order from a food menu. This is where understanding the intent of the user query is very important before planning for that query.
+Your agent should not write a python program if it is intended to recieve the food order and process it. This is where understanding the intent of the user query is very important before planning for it.
 
-In our CI agent, we categorized three intents
-1. CI_RELATED: user wants to investigate and troubleshoot a build failure. Only this type of intent will be served.
+In my CI agent, I categorized three intents
+1. CI_RELATED: User wants to investigate and troubleshoot a build failure. Only this type of query will be served.
 
-2. CI_UNRELATED: Unrelated to build failure investigation for example write a python program to invert a binary tree
+2. CI_UNRELATED: Unrelated to build failure investigation for example write a python program to invert a binary tree.
 
 3. CI_AMBIGUOUS: User request is insufficient, unclear and lack of context.
 
-We provide our LLM with necessary schema so that it can select the best intent for user prompt. This information are as follow
+I provide  LLM with necessary schema so that it can determine the exact intent of the user request. To do so, I provided system instructions, my intent dictionary and schema definition to LLM so that it can classify the query internt correctly.
+
 1. System prompt or `instructions`
-2. `input` with available intents and their reasons
+2. `input` with available intents.
 3. `text` with schema
 
-Our agent will server user prompt only if the prompt is CI_RELATED. 
-## Three APIs for this mock CI system 
+The agent will serve user prompt only if the prompt is CI_RELATED. 
 
-    1. get_build_status(build_id): 
-    it takes a build_id and returns a json output that represents several properties of that build e.g., commit_id, workflow, status etc.
+## Three APIs 
+I created three mock APIs so that the CI agent can use them as a tool. Though they are mocked API, they serve the purpose of the project. Incrementally, I will improve these APIs and hopefully build a datasets for the CI build system.
+
+1. `get_build_status(build_id):` 
+    It takes a build_id and returns a json output that represents several properties of that build e.g., commit_id, workflow, status etc.
         
         "1042": {
             "build_id": "1042",
@@ -45,8 +48,8 @@ Our agent will server user prompt only if the prompt is CI_RELATED.
             "failed_step": "Run pytest"
         }
 
-    2. get_failure_logs(build_id): 
-    Given a build id, this API returns a json payload describing the code that produces this failure. In this mock CI, it fails in integration test.
+2. `get_failure_logs(build_id):` 
+    Given a build id, this API returns a json payload describing the test code that find this failure. 
 
         "1042": """
             ============================= test session starts ==============================
@@ -67,78 +70,82 @@ Our agent will server user prompt only if the prompt is CI_RELATED.
             1 failed, 18 passed
             """
 
-    3. inspect_commit(commit_id): Given a commit_id, this API returns the owner, email address, diff summary of  so that it is useful to understand what changes were made in that commit
-
+3. `inspect_commit(commit_id)`: Given a commit_id, this API returns the owner, email address, diff summary of the production code so that it is useful to understand what changes were made in that commit
+    ```
         "a83f92c": {
-        "commit_id": "a83f92c",
-        "author": "developer@example.com",
-        "message": "Refactor payment timeout handling",
-        "changed_files": [
-            "payment/processor.py",
-            "tests/integration/test_payment.py"
-        ],
-        "diff_summary": """
-        payment/processor.py:
+            "commit_id": "a83f92c",
+            "author": "developer@example.com",
+            "message": "Refactor payment timeout handling",
+            "changed_files": [
+                "payment/processor.py",
+                "tests/integration/test_payment.py"
+            ],
+            "diff_summary": """
+            payment/processor.py:
 
-        Before:
-            if elapsed > timeout:
-                return PaymentResponse(status="timeout")
+            Before:
+                if elapsed > timeout:
+                    return PaymentResponse(status="timeout")
 
-        After:
-            if elapsed >= timeout:
-                return PaymentResponse(status="failed")
-        """
-    }
+            After:
+                if elapsed >= timeout:
+                    return PaymentResponse(status="failed")
+            """
+        }
 
-
-
-## Do we need an agentic loop for this task?
-I asked this question first before implementing the loop. If we can solve this problem in sequential fashion, we don't need to implement a loop. Lets see if this problem can be solved sequentially. We are given a failed build id 1042 to find the root cause, fix and next action.
+## Do I really need a loop?
+I asked this question first before implmenting anything. My inutition was - if I can solve this problem sequentially, I don't need a loop. Based on this intuition, I make a mental model of sequential approach to solve this problem. Here is my pseudo-algorithm for the conventional program to solve it.
 
 ### Sequential program
 ``` 
 def getAnalysisReport(build_id):
-    response = ""
-    build_log = get_build_status(1042)  #Our program decides to call get_build_status
+    # The program SELECTs and EXECUTES get_build_status(build_id)
+    build_log = get_build_status(1042)  
+
+    response = ''
     if build_log[1042]['status'] == "failed":
-    failure_log = get_failure_logs(1042) #Our program decides to call get_failure_logs(build_id)
-    commit_id = failure_log
-    commit_log = inspect_commit(commit_id) #Our prgram decides to call inspect_commit(commit_id)
+        #The program SELECTs and EXECUTES get_failure_logs(build_id)
+        failure_log = get_failure_logs(1042) 
+
+        #The program SELECTs and EXECUTES inspect_commit(commit_id)
+        commit_log = inspect_commit(commit_id) 
     
-    response = analyze(
-        build_log,
-        failure_log,
-        commit_log
-    )
+        response = analyze(
+            build_log,
+            failure_log,
+            commit_log
+        )
     return response
-
 ```
-It turns out that our `getAnalysisReport(build_id)` can be sufficient to solve our problem at hand. really?
-Here is the distinction of thinking - ** The limitation is not solving the problem but anticipate every possible scenario **. What our `getAnalysisReport` respond for the following situation
+It turns out that the conventional program can be sufficient to solve our problem at hand with the following catches. 
+    1. Determining which fuction call (s) should make first 
+    2. Making those function call (s)
+    3. Retrieving their logs
+    4. Analyzing the logs 
+    5. Decide if any other calls based on the analysis
+    6. Otherwise, prepare the final response
 
-    1. Failure logs are unavialbe # Need another predefined rule
-    2. Commit ID is missing # Need another predefined rule
-    3. Failure is caused by insfrastructure # Need another predefined rule
+Lets do some pressure test of the above conventional program. Say, the build is failed for an infrastructure issue in the build system or some other services are broken. In this case, our conventional program also needs to check those rules. The more dependencies, the more rule check - can you see the bottlenecks? A myriad if-else ladder of decision making rules. A new rule makes another layer in that ladder and eventually it becomes a fragile system. So, our conventional program eventually fails to handle the situations of every possible scenario.
 
-Our program can still handle these rules. However, the more scenario happens, the more our program accumulates these predefined rule and workflows. Our program essentially trying to anticipate every possible troubleshooting path before building the response. 
+LLM chimes in this scenario and gracefully handle such situations. Here is the distinction of thinking - **The limitation is not solving the problem but anticipate every possible scenario**. 
 
-An agent becomes helpful in such scenario by making a decision instead of enumerating many/all possible predefined rule paths. The benefit of using agent is dynamic selection of rules/tools/apis over branching each possible scenario or combination of them and testing each such branch. Lets see some benefits of dynamic selection.
+An agent becomes helpful in such scenario by making a decision instead of enumerating many/all possible predefined rule paths. The benefit of using agent is dynamic selection of rules over branching each possible scenario or combination of them. Lets see some benefits of dynamic selection by the agent.
 
     1. If build passed, agent will provide final response
     2. If build failed because of a test failure, it might retrieve failure logs and inspect the commit
     3. If failure logs indicate an infrastructure issue, it might investigate different tool
-    4. If the aviable information is in sufficient, it might request additional information
+    4. If the aviable information is insufficient, it might request additional information
          
                  
 ### Why agentic loop?
-At this point, we are convinced that agentic selection wins over enumerating predefined rules that are found in conventional programming. But do we really need a loop for that?
-Lest deep dive the proble at our hand.
+At this point, we are convinced that agentic selection wins over conventional program's predefined rule. But do we really need a loop for that?
+Lest dive deep on how LLM selects a tool, program executes that tool and then feed the tool result to LLM.
 
 **First LLM Call:**
 
     USER: Why did build 1042 fail?  
     LLM: I need the build status. SELECT get_build_status(1042)
-    PROGRAM: Executes the call and gets the resul
+    PROGRAM: Executes the call and gets the result
     However, LLM have not seen the result yet. 
     So, we need to send the result back to LLM
 
@@ -162,11 +169,11 @@ Lest deep dive the proble at our hand.
     PROGRAM: returns the final response to the USER
     USER: sees the final response
 
-This is a repeated interaction which can be viewed as follows. However, the loop is essential for the repeated selection of the tools but it is not essential for the agent.
+This is a repeated interaction which can be viewed in the following diagram. Please note that, the loop is essential for the repeated selection of the tools but it is not essential for the agent.
 
 ![agentloop](/assets/images/llm_loop.png)
 ## Agent Loop
-An agent loop is LLM with tool calls using environmental feedback until the work is finished. This is iterative but not in a single line. That is why it is called loop. A typical agent loop structure is 
+An agent loop is LLM with tool calls using environmental feedback until the work is finished. This is iterative but not in a single line. That is why it is called loop. The agent loop for CI agent is as follows.
 ```
     llm_response = LLMCall()
 
@@ -177,22 +184,20 @@ An agent loop is LLM with tool calls using environmental feedback until the work
             If there is no tool call:
                 return FinalResponse
 
-            # tool iterations
+            # tool iteration round
             for each tool:
-                Execute tool # Note your application executes the tool, not LLM. LLM just selects the tool based on prompt
+                # Application executes the tool, not LLM. LLM just selects the tool
+                Execute tool 
                 Store tool execution result
             
             #Budget Check
             If budgetExhausted:
                 return FinalResponse with budget limitation
-
-            llm_response = LLMCall() # This call with tool execution result
+            # This call with tool execution result
+            llm_response = LLMCall() 
 ```
 
-
-### Loop in our CI agent
-At a first glance, it looks like an infinite loop. However, it is not. The tool round check at the end of loop determines if we need an exit from this loop. The condition  `if iteration >= MAX_TOOL_ROUNDS:` check if we need to return from this loop.
-
+The tool round check `if iteration >= MAX_TOOL_ROUNDS:` to determine if the loop needs an exit. The code snippet for the CI Agent loop is as follows;
 
 ```
 while True:
@@ -260,9 +265,9 @@ while True:
 ```
 
 ## Budget Check:
-We can't run LLM indefinitely because this will exhaust our budget. So, we need constraints to limit the iteration of the loop. This limit can be llm tool call round, total number of LLM call, total monetary budget for each request and so on. In our mock CI agent, this number of tool call round.
+We can't run LLM indefinitely because this will exhaust our budget. So, we need constraints to limit the iteration of the loop. This limit can be llm tool call round, total number of LLM call, total monetary budget for each request and so on. In this CI agent, I define the budget as tool call round.
 
-We assumed that LLM will be able to select a sequence of tool(s) that will eventually lead to our final answer. In each LLM call, we get a list of tools selected by LLM. This could be a single element or multi element lists. Our CI agent permits such 3 rounds of tool calls iteration. This is one round of tool calls. We will get three rounds of tool calls for this agent which is our exit condion i.e., budget check
+The assumption is that LLM will be able to select a sequence of tool(s) that will eventually lead to the final answer. In each LLM call, program gets a list of tools selected by LLM. This could be a single or multiple tools. The CI agent permits such 3 rounds of tool calls iteration. The following code snippet is what I mean by a tool call round.
 ```
     tool_outputs = []
     for tool_call in tool_calls:
@@ -282,14 +287,14 @@ We assumed that LLM will be able to select a sequence of tool(s) that will event
                 result = tool_object.execute(arguments)
 ```
 
-However, our assumption might be wrong. In that case, we will send an inconclusive response to the user
+However, the assumption - LLM will select tools that will help the aget to get the final response - could be wrong. The three iterations of tool selection could be finished before getting the final response. In that case, the agent will send an inconclusive response to the user.
 
 ## Error Handling
 Tool call can fail permanetly or termporarily. If an api returns 5** error, the failure could be temporarily. On the other hand, if the api contract is broken then the call will fail permanently. A tool call can fail or crash for unknown reason. 
 
-No matter the cause of the failure, our program should gracefully handle the call failure and send the failure log to the LLM. It will help LLM to decide if that call needs to be selected again or not.
+No matter the cause of the failure, the agent should gracefully handle the call failure and send the failure log to the LLM. It will help LLM to decide if that call needs to be selected again or not.
 
-In our CI agent, we wrap the tool call with `try ... except` block and feed the `response` back to LLM. In a production grade agent, Error handling shoul be robust and retry mechansim should be in place for services.
+In this CI agent, I wrap the tool call with `try ... except` block and feed the `response` back to LLM. In a production grade agent, error handling and retry mechanism should be robust. I will eventually refactor the code to introduce retry mechanism.
 
 ## OUTPUT
 
