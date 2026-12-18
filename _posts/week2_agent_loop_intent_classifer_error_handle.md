@@ -1,3 +1,16 @@
+---
+title: "Week 2: Building an AI Agent for CI Troubleshooting"
+date: 2026-12-18
+categories:
+  - AI Engineering
+tags:
+  - AI Agents
+  - LLM
+  - Tool Calling
+  - Software Engineering
+---
+
+
 #  Loop, intent classification, budget check and error handling
 
 ## Problem Definition: 
