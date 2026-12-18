@@ -293,3 +293,28 @@ In our CI agent, we wrap the tool call with `try ... except` block and feed the 
 
 ## OUTPUT
 
+### Succes response
+```
+MacBookPro:tool_agent agb$ python3 main.py
+Why did build 1042 fail? 
+****Selection of INTENT and its REASONING by the model****
+Selected intent CI_RELATED
+Reason for selection: The user wants to know why a specific build failed.
+****************************************
+Tool round iteration count:  0
+Number of tools:  2
+Tool name:  get_build_status
+Tool name:  get_failure_logs
+****************************************
+Tool round iteration count:  1
+Number of tools:  1
+Tool name:  inspect_commit
+****************************************
+Tool round iteration count:  2
+Number of tools:  0
+Build **1042** failed in the `integration-tests` job: `test_payment_timeout` expected `"timeout"` but got `"failed"`. The other 18 tests passed.
+
+Commit `a83f92c` changed the timeout branch to return `"failed"` instead of `"timeout"` and changed the threshold from `>` to `>=`.
+
+**Recommended next action:** Restore `"timeout"` as the status returned by the timeout branch and rerun the integration tests.
+```
