@@ -1,8 +1,24 @@
-#  Agentic loop with intent classifier, budget check and error handling
+#  Loop, intent classification, budget check and error handling
 
 ## Problem Definition: 
 Imagine the task at hand is to analyze a build failure in a continuous integration (CI) sytem. The analysis will provide the root cause, fix and next step to solve that failure. 
 
+## Intent Classification
+Your agent should not write a python program if it is intended to recieve and process order from a food menu. This is where understanding the intent of the user query is very important before planning for that query.
+
+In our CI agent, we categorized three intents
+1. CI_RELATED: user wants to investigate and troubleshoot a build failure. Only this type of intent will be served.
+
+2. CI_UNRELATED: Unrelated to build failure investigation for example write a python program to invert a binary tree
+
+3. CI_AMBIGUOUS: User request is insufficient, unclear and lack of context.
+
+We provide our LLM with necessary schema so that it can select the best intent for user prompt. This information are as follow
+1. System prompt or `instructions`
+2. `input` with available intents and their reasons
+3. `text` with schema
+
+Our agent will server user prompt only if the prompt is CI_RELATED. 
 ## Three APIs for this mock CI system 
 
     1. get_build_status(build_id): 
@@ -233,3 +249,36 @@ while True:
         )
 ```
 
+## Budget Check:
+We can't run LLM indefinitely because this will exhaust our budget. So, we need constraints to limit the iteration of the loop. This limit can be llm tool call round, total number of LLM call, total monetary budget for each request and so on. In our mock CI agent, this number of tool call round.
+
+We assumed that LLM will be able to select a sequence of tool(s) that will eventually lead to our final answer. In each LLM call, we get a list of tools selected by LLM. This could be a single element or multi element lists. Our CI agent permits such 3 rounds of tool calls iteration. This is one round of tool calls. We will get three rounds of tool calls for this agent which is our exit condion i.e., budget check
+```
+    tool_outputs = []
+    for tool_call in tool_calls:
+        tool_name = tool_call.name
+        print(f"Tool name: ", tool_name)
+        
+        # Handling error execution if one tool executions raises
+        # any error, it should be gracefully handled and sent
+        # the error result to LLM for the next tool selection decision
+        # or generating final response
+        try:
+            arguments = json.loads(tool_call.arguments)
+            tool_object = ci_tool_registry.get(tool_name)
+            if tool_object is None:
+                result = f"No tool found {tool_name}"
+            else:
+                result = tool_object.execute(arguments)
+```
+
+However, our assumption might be wrong. In that case, we will send an inconclusive response to the user
+
+## Error Handling
+Tool call can fail permanetly or termporarily. If an api returns 5** error, the failure could be temporarily. On the other hand, if the api contract is broken then the call will fail permanently. A tool call can fail or crash for unknown reason. 
+
+No matter the cause of the failure, our program should gracefully handle the call failure and send the failure log to the LLM. It will help LLM to decide if that call needs to be selected again or not.
+
+In our CI agent, we wrap the tool call with `try ... except` block and feed the `response` back to LLM. In a production grade agent, Error handling shoul be robust and retry mechansim should be in place for services.
+
+## OUTPUT
