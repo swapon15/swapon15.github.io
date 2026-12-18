@@ -1,4 +1,5 @@
 ---
+title: "Loop, intent classification, budget check and error handling of CI troubleshooting"
 date: 2026-12-17
 categories:
   - AI Engineering
@@ -8,7 +9,6 @@ tags:
   - Tool Calling
   - Software Engineering
 ---
-#  Loop, intent classification, budget check and error handling
 
 ## Problem Definition: 
 Imagine the task at hand is to analyze a build failure in a continuous integration (CI) sytem. The analysis will provide the root cause, fix and next step to solve that failure. 
