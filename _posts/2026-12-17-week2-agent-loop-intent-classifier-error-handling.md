@@ -1,5 +1,4 @@
 ---
-title: "Week 2: Building an AI Agent for CI Troubleshooting"
 date: 2026-12-17
 categories:
   - AI Engineering
