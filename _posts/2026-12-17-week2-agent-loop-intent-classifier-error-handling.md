@@ -71,6 +71,7 @@ I created three mock APIs so that the CI agent can use them as a tool. Though th
             """
 
 3. `inspect_commit(commit_id)`: Given a commit_id, this API returns the owner, email address, diff summary of the production code so that it is useful to understand what changes were made in that commit
+    
     ```
         "a83f92c": {
             "commit_id": "a83f92c",
