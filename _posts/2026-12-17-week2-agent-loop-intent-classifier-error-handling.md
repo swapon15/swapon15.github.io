@@ -164,7 +164,7 @@ Lest deep dive the proble at our hand.
 
 This is a repeated interaction which can be viewed as follows. However, the loop is essential for the repeated selection of the tools but it is not essential for the agent.
 
-![alt text](image.png)
+![agentloop](/assets/images/llm_loop.png)
 ## Agent Loop
 An agent loop is LLM with tool calls using environmental feedback until the work is finished. This is iterative but not in a single line. That is why it is called loop. A typical agent loop structure is 
 ```
